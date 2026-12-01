@@ -41,6 +41,7 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     workout = Workout.find_by(name: "Ноги")
     refute_nil workout
     assert_equal Time.now.utc.to_date, workout.date
+    assert_equal "Тренировка создана", flash[:notice]
   end
 
   test "create assigns the workout to the current user" do
@@ -81,6 +82,7 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to workout_path(@workout)
     assert_equal "Спина", @workout.reload.name
+    assert_equal "Тренировка обновлена", flash[:notice]
   end
 
   test "update with a blank name renders the form with errors" do

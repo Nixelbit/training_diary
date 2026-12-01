@@ -5,7 +5,7 @@ class ExerciseSetsController < ApplicationController
     @exercise_set = @workout_exercise.exercise_sets.build(exercise_set_params)
 
     if @exercise_set.save
-      redirect_to workout_path(@workout_exercise.workout)
+      redirect_to workout_path(@workout_exercise.workout), notice: "Подход добавлен"
     else
       @workout = @workout_exercise.workout
 
@@ -21,7 +21,7 @@ class ExerciseSetsController < ApplicationController
     exercise_set = current_user.exercise_sets.find(params[:id])
 
     if exercise_set.update(exercise_set_params)
-      redirect_to workout_path(exercise_set.workout_exercise.workout)
+      redirect_to workout_path(exercise_set.workout_exercise.workout), notice: "Подход обновлен"
     else
       @workout = exercise_set.workout_exercise.workout
 

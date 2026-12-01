@@ -11,7 +11,7 @@ class WorkoutsController < ApplicationController
     @workout = current_user.workouts.build(workout_params)
 
     if @workout.save
-      redirect_to workouts_path
+      redirect_to workouts_path, notice: "Тренировка создана"
     else
       render :new, status: :unprocessable_content
     end
@@ -37,7 +37,7 @@ class WorkoutsController < ApplicationController
     find_workout
 
     if @workout.update(workout_params)
-      redirect_to workout_path(@workout)
+      redirect_to workout_path(@workout), notice: "Тренировка обновлена"
     else
       render :edit, status: :unprocessable_content
     end

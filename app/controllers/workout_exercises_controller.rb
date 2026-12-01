@@ -5,7 +5,7 @@ class WorkoutExercisesController < ApplicationController
     @workout_exercise = WorkoutExercise.new(workout_exercise_params.merge(workout: @workout))
 
     if @workout_exercise.save
-      redirect_to workout_path(@workout)
+      redirect_to workout_path(@workout), notice: "Упражнение добавлено"
     else
       load_show_workout_data
 
@@ -17,7 +17,7 @@ class WorkoutExercisesController < ApplicationController
     workout_exercise = current_user.workout_exercises.find(params[:id])
 
     if workout_exercise.update(workout_exercise_params)
-      redirect_to workout_path(workout_exercise.workout)
+      redirect_to workout_path(workout_exercise.workout), notice: "Упражнение обновлено"
     else
       @workout = workout_exercise.workout
 

@@ -25,6 +25,7 @@ class ExerciseSetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 50, exercise_set.weight
     assert_equal 10, exercise_set.repetitions
     assert_equal position, exercise_set.position
+    assert_equal "Подход добавлен", flash[:notice]
   end
 
   test "create with invalid params re-renders the show page" do
@@ -46,6 +47,7 @@ class ExerciseSetsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to workout_path(@workout)
     assert_equal 50, @exercise_set.reload.repetitions
+    assert_equal "Подход обновлен", flash[:notice]
   end
 
   test "update with invalid params re-renders the form" do
