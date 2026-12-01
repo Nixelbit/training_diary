@@ -4,7 +4,7 @@ class WorkoutsController < ApplicationController
   end
 
   def new
-    @workout = current_user.workouts.new
+    @workout = current_user.workouts.new(date: Date.current)
   end
 
   def create

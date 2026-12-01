@@ -22,10 +22,12 @@
     <%= form.number_field :repetitions, min: 1, max: 9999, required: true %>
   </div>
 
-  <div>
-    <%= form.label :position, "Позиция" %>
-    <%= form.number_field :position, min: 1, required: true %>
-  </div>
+  <% if persisted %>
+    <div>
+      <%= form.label :position, "Позиция" %>
+      <%= form.number_field :position, min: 1, required: true %>
+    </div>
+  <% end %>
 
   <div>
     <%= form.label :notes, "Примечание" %>

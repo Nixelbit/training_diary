@@ -17,10 +17,12 @@
     <%= form.collection_select :exercise_id, exercises, :id, :name, prompt: "Выберите упражнение" %>
   </div>
 
-  <div>
-    <%= form.label :position, "Позиция" %>
-    <%= form.number_field :position %>
-  </div>
+  <% if persisted %>
+    <div>
+      <%= form.label :position, "Позиция" %>
+      <%= form.number_field :position %>
+    </div>
+  <% end %>
 
   <%= form.submit(persisted ? "Сохранить" : "Добавить") %>
   <%= link_to "Отмена", workout_path(workout) %>

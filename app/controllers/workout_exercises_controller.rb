@@ -2,7 +2,8 @@ class WorkoutExercisesController < ApplicationController
   def create
     @workout = current_user.workouts.find(params[:workout_id])
 
-    @workout_exercise = WorkoutExercise.new(workout_exercise_params.merge(workout: @workout))
+    @workout_exercise = WorkoutExercise.new(create_workout_exercise_params.merge(workout: @workout))
+    @workout_exercise.position = @workout.workout_exercises.maximum(:position).to_i + 1
 
     if @workout_exercise.save
       redirect_to workout_path(@workout), notice: "Упражнение добавлено"
@@ -16,7 +17,7 @@ class WorkoutExercisesController < ApplicationController
   def update
     workout_exercise = current_user.workout_exercises.find(params[:id])
 
-    if workout_exercise.update(workout_exercise_params)
+    if workout_exercise.update(update_workout_exercise_params)
       redirect_to workout_path(workout_exercise.workout), notice: "Упражнение обновлено"
     else
       @workout = workout_exercise.workout
@@ -41,7 +42,11 @@ class WorkoutExercisesController < ApplicationController
 
   private
 
-  def workout_exercise_params
+  def create_workout_exercise_params
+    params.require(:workout_exercise).permit(:exercise_id)
+  end
+
+  def update_workout_exercise_params
     params.require(:workout_exercise).permit(:exercise_id, :position)
   end
 end
