@@ -24,6 +24,16 @@
   </head>
 
   <body>
+    <%= render "layouts/navbar" %>
+
+    <% if flash[:alert] %>
+      <p style="color: red;"><%= flash[:alert] %></p>
+    <% end %>
+
+    <% if flash[:notice] %>
+      <p style="color: green;"><%= flash[:notice] %></p>
+    <% end %>
+
     <%= yield %>
   </body>
 </html>

@@ -1,0 +1,10 @@
+<%= link_to "Главная", root_path %>
+
+<% if current_user %>
+  <details>
+    <summary><%= current_user.email_address %></summary>
+    <%= button_to "Выйти", sign_out_path, method: :delete %>
+  </details>
+<% else %>
+  <%= link_to "Войти", sign_in_path %>
+<% end %>
