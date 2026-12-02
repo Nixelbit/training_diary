@@ -1,6 +1,6 @@
 class WorkoutsController < ApplicationController
   def index
-    @workouts = current_user.workouts
+    @workouts = current_user.workouts.order(date: :desc, created_at: :desc)
   end
 
   def new
