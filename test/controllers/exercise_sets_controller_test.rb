@@ -9,6 +9,13 @@ class ExerciseSetsControllerTest < ActionDispatch::IntegrationTest
     @exercise_set = create(:exercise_set, workout_exercise: @workout_exercise)
   end
 
+  test "renders the exercise_sets form" do
+    get workout_path(@workout)
+
+    assert_response :success
+    assert_select "[data-test-id='exercise-set-create-form']"
+  end
+
   test "create exercise_set and redirects to workout" do
     position = @workout_exercise.exercise_sets.maximum(:position).to_i + 1
 
