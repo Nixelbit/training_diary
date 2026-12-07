@@ -125,4 +125,27 @@ class ExerciseSetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal @workout_exercise, created.workout_exercise
     refute_equal foreign_workout_exercise, created.workout_exercise
   end
+
+  test "create auto-increments position for new sets" do
+    fresh_exercise = create(:workout_exercise, workout: @workout)
+
+    post workout_workout_exercise_exercise_sets_path(@workout, fresh_exercise), params: {
+      exercise_set: { repetitions: 5 }
+    }
+    assert_equal 1, fresh_exercise.exercise_sets.maximum(:position)
+
+    post workout_workout_exercise_exercise_sets_path(@workout, fresh_exercise), params: {
+      exercise_set: { repetitions: 5 }
+    }
+    assert_equal 2, fresh_exercise.exercise_sets.maximum(:position)
+  end
+
+  test "create ignores position passed in params" do
+    fresh_exercise = create(:workout_exercise, workout: @workout)
+
+    post workout_workout_exercise_exercise_sets_path(@workout, fresh_exercise), params: {
+      exercise_set: { repetitions: 5, position: 99 }
+    }
+    assert_equal 1, fresh_exercise.exercise_sets.maximum(:position)
+  end
 end

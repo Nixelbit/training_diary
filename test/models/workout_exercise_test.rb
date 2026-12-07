@@ -65,4 +65,13 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     assert_difference("ExerciseSet.count", -1) { workout_exercise.destroy }
     refute ExerciseSet.exists?(exercise_set.id)
   end
+
+  test "exercise_sets are sorted by position by default" do
+    workout_exercise = create(:workout_exercise)
+    create(:exercise_set, workout_exercise: workout_exercise, position: 3)
+    create(:exercise_set, workout_exercise: workout_exercise, position: 1)
+    create(:exercise_set, workout_exercise: workout_exercise, position: 2)
+
+    assert_equal [ 1, 2, 3 ], workout_exercise.exercise_sets.pluck(:position)
+  end
 end

@@ -120,4 +120,27 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_equal @workout, created.workout
     refute_equal foreign_workout, created.workout
   end
+
+  test "create auto-increments position for new exercises" do
+    fresh_workout = create(:workout, user: @user)
+
+    post workout_workout_exercises_path(fresh_workout), params: {
+      workout_exercise: { exercise_id: @exercise.id }
+    }
+    assert_equal 1, fresh_workout.workout_exercises.maximum(:position)
+
+    post workout_workout_exercises_path(fresh_workout), params: {
+      workout_exercise: { exercise_id: @exercise.id }
+    }
+    assert_equal 2, fresh_workout.workout_exercises.maximum(:position)
+  end
+
+  test "create ignores position passed in params" do
+    fresh_workout = create(:workout, user: @user)
+
+    post workout_workout_exercises_path(fresh_workout), params: {
+      workout_exercise: { exercise_id: @exercise.id, position: 99 }
+    }
+    assert_equal 1, fresh_workout.workout_exercises.maximum(:position)
+  end
 end
