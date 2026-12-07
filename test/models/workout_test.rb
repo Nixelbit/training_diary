@@ -48,4 +48,13 @@ class WorkoutTest < ActiveSupport::TestCase
 
     assert Workout.exists?(other_workout.id)
   end
+
+  test "workout_exercises are sorted by position by default" do
+    workout = create(:workout)
+    create(:workout_exercise, workout: workout, position: 3)
+    create(:workout_exercise, workout: workout, position: 1)
+    create(:workout_exercise, workout: workout, position: 2)
+
+    assert_equal [ 1, 2, 3 ], workout.workout_exercises.pluck(:position)
+  end
 end
