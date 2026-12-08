@@ -66,6 +66,6 @@ class WorkoutsController < ApplicationController
   end
 
   def workout_params
-    params.require(:workout).permit(:date, :name)
+    params.expect(workout: [ :date, :name ])
   end
 end

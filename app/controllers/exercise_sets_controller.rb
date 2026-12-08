@@ -47,10 +47,10 @@ class ExerciseSetsController < ApplicationController
   private
 
   def create_exercise_set_params
-    params.require(:exercise_set).permit(:weight, :repetitions, :notes)
+    params.expect(exercise_set: [ :weight, :repetitions, :notes ])
   end
 
   def update_exercise_set_params
-    params.require(:exercise_set).permit(:weight, :repetitions, :position, :notes)
+    params.expect(exercise_set: [ :weight, :repetitions, :position, :notes ])
   end
 end
