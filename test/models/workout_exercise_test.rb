@@ -26,6 +26,17 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     assert workout_exercise.errors.of_kind?(:position, :not_a_number)
   end
 
+  test "is valid with upper boundary position" do
+    assert build(:workout_exercise, position: 9_999).valid?
+  end
+
+  test "is invalid with position above upper boundary" do
+    workout_exercise = build(:workout_exercise, position: 10_000)
+
+    refute workout_exercise.valid?
+    assert workout_exercise.errors.of_kind?(:position, :less_than)
+  end
+
   test "is invalid with non-integer position" do
     workout_exercise = build(:workout_exercise, position: 1.5)
 
