@@ -43,10 +43,10 @@ class WorkoutExercisesController < ApplicationController
   private
 
   def create_workout_exercise_params
-    params.require(:workout_exercise).permit(:exercise_id)
+    params.expect(workout_exercise: [ :exercise_id ])
   end
 
   def update_workout_exercise_params
-    params.require(:workout_exercise).permit(:exercise_id, :position)
+    params.expect(workout_exercise: [ :exercise_id, :position ])
   end
 end
