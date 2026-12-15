@@ -4,6 +4,8 @@ class User < ApplicationRecord
 
   has_many :sessions, dependent: :destroy
 
+  has_many :exercises, dependent: :destroy
+
   has_many :workouts
 
   has_many :workout_exercises, through: :workouts

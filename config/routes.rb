@@ -18,4 +18,6 @@ Rails.application.routes.draw do
 
   resources :workout_exercises, only: [ :show, :edit, :update, :destroy ]
   resources :exercise_sets, only: [ :show, :edit, :update, :destroy ]
+
+  resources :exercises
 end

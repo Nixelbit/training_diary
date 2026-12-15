@@ -1,0 +1,23 @@
+<% persisted = exercise.persisted? %>
+<%= form_with model: exercise, data: { test_id: "exercise-#{persisted ? "update" : "create"}-form" } do |form| %>
+  <% if exercise.errors.any? %>
+    <ul class="errors" data-test-id="exercise-form-errors">
+      <% exercise.errors.each do |error| %>
+        <li data-test-id="exercise-<%= error.attribute %>-error"><%= error.full_message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div>
+    <%= form.label :name, "Название упражнения" %>
+    <%= form.text_field :name, required: true, maxlength: 100, autofocus: true %>
+  </div>
+
+  <div>
+    <%= form.label :target_muscle, "Целевая мышца" %>
+    <%= form.text_field :target_muscle, required: true, maxlength: 100 %>
+  </div>
+
+  <%= form.submit(persisted ? "Сохранить" : "Добавить") %>
+  <%= link_to "Отмена", exercises_path %>
+<% end %>

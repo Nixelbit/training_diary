@@ -1,0 +1,15 @@
+<h1>Мои упражнения</h1>
+
+<%= link_to "Создать новое упражнение", new_exercise_path %>
+
+<% if @exercises.any? %>
+  <ul>
+    <% @exercises.each do |exercise| %>
+      <li>
+        <span data-test-id="exercise-name"><%= exercise.name %></span> - <%= exercise.target_muscle %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <p>У вас пока нет своих упражнений. Создайте первое!</p>
+<% end %>
