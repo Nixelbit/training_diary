@@ -30,7 +30,7 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
     workout_exercise = WorkoutExercise.order(:id).last
     assert_equal @workout, workout_exercise.workout
     assert_equal @exercise, workout_exercise.exercise
-    assert_equal "Упражнение добавлено", flash[:notice]
+    assert_equal "Упражнение добавлено в тренировку", flash[:notice]
   end
 
   test "create with invalid params and re-renders the form" do
@@ -53,7 +53,7 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to workout_path(@workout)
     assert_equal new_exercise, @workout_exercise.reload.exercise
-    assert_equal "Упражнение обновлено", flash[:notice]
+    assert_equal "Упражнение в тренировке обновлено", flash[:notice]
   end
 
   test "update with invalid params re-renders the form" do
@@ -75,7 +75,7 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
     end
 
     assert_redirected_to workout_path(@workout)
-    assert_equal "Упражнение удалено", flash[:notice]
+    assert_equal "Упражнение удалено из тренировки", flash[:notice]
   end
 
   test "another user's workout exercise cannot be created" do

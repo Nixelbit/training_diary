@@ -6,7 +6,7 @@ class WorkoutExercisesController < ApplicationController
     @workout_exercise.position = @workout.workout_exercises.maximum(:position).to_i + 1
 
     if @workout_exercise.save
-      redirect_to workout_path(@workout), notice: "Упражнение добавлено"
+      redirect_to workout_path(@workout), notice: "Упражнение добавлено в тренировку"
     else
       load_show_workout_data
 
@@ -18,7 +18,7 @@ class WorkoutExercisesController < ApplicationController
     workout_exercise = current_user.workout_exercises.find(params[:id])
 
     if workout_exercise.update(update_workout_exercise_params)
-      redirect_to workout_path(workout_exercise.workout), notice: "Упражнение обновлено"
+      redirect_to workout_path(workout_exercise.workout), notice: "Упражнение в тренировке обновлено"
     else
       @workout = workout_exercise.workout
 
@@ -37,7 +37,7 @@ class WorkoutExercisesController < ApplicationController
 
     workout_exercise.destroy
 
-    redirect_to workout_path(workout_exercise.workout), notice: "Упражнение удалено"
+    redirect_to workout_path(workout_exercise.workout), notice: "Упражнение удалено из тренировки"
   end
 
   private
