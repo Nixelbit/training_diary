@@ -1,4 +1,6 @@
-<%= form_with model: workout, data: { test_id: "workout-#{workout.persisted? ? "update" : "create"}-form" } do |f| %>
+<% persisted = workout.persisted? %>
+<%= form_with model: workout,
+  data: { test_id: "workout-#{persisted ? "update" : "create"}-form" } do |form| %>
   <% if workout.errors.any? %>
     <ul class="errors" data-test-id="workout-form-errors">
       <% workout.errors.each do |error| %>
@@ -8,14 +10,15 @@
   <% end %>
 
   <div>
-    <%= f.label :name %>
-    <%= f.text_field :name %>
+    <%= form.label :name, "Название тренировки" %>
+    <%= form.text_field :name, required: true %>
   </div>
 
   <div>
-    <%= f.label :date %>
-    <%= f.date_field :date %>
+    <%= form.label :date, "Дата тренировки" %>
+    <%= form.date_field :date, required: true %>
   </div>
 
-  <%= f.submit "Сохранить" %>
+  <%= form.submit(persisted ? "Сохранить" : "Добавить") %>
+  <%= link_to "Отмена", persisted ? workout_path(workout) : workouts_path %>
 <% end %>
