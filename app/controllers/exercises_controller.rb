@@ -17,9 +17,35 @@ class ExercisesController < ApplicationController
     end
   end
 
+  def edit
+    find_exercise
+  end
+
+  def update
+    find_exercise
+
+    if @exercise.update(exercise_params)
+      redirect_to exercises_path, notice: "Упражнение обновлено"
+    else
+      render :edit, status: :unprocessable_content
+    end
+  end
+
+  def destroy
+    find_exercise
+
+    @exercise.destroy
+
+    redirect_to exercises_path, notice: "Упражнение удалено"
+  end
+
   private
 
   def exercise_params
     params.expect(exercise: [ :name, :target_muscle ])
+  end
+
+  def find_exercise
+    @exercise = current_user.exercises.find(params[:id])
   end
 end
