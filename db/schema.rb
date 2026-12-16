@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_12_122312) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_123808) do
   create_table "exercise_sets", force: :cascade do |t|
     t.decimal "weight", precision: 5, scale: 2
     t.integer "repetitions"
@@ -27,6 +27,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_122312) do
     t.string "target_muscle"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "user_id"
+    t.index ["user_id"], name: "index_exercises_on_user_id"
   end
 
   create_table "sessions", force: :cascade do |t|
@@ -66,6 +68,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_12_122312) do
   end
 
   add_foreign_key "exercise_sets", "workout_exercises"
+  add_foreign_key "exercises", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "workout_exercises", "exercises"
   add_foreign_key "workout_exercises", "workouts"
