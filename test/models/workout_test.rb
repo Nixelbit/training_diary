@@ -1,6 +1,17 @@
 require "test_helper"
 
 class WorkoutTest < ActiveSupport::TestCase
+  test "is valid with name at maximum length" do
+    assert build(:workout, name: "a" * 100).valid?
+  end
+
+  test "is invalid with name over maximum length" do
+    workout = build(:workout, name: "a" * 101)
+
+    refute workout.valid?
+    assert workout.errors.of_kind?(:name, :too_long)
+  end
+
   test "is invalid without a name" do
     workout = build(:workout, name: nil)
 
