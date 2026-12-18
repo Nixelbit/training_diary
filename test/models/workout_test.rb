@@ -1,6 +1,10 @@
 require "test_helper"
 
 class WorkoutTest < ActiveSupport::TestCase
+  test "is valid with factory defaults" do
+    assert build(:workout).valid?
+  end
+
   test "is valid with name at maximum length" do
     assert build(:workout, name: "a" * 100).valid?
   end
