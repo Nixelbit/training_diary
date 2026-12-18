@@ -4,14 +4,16 @@ class WorkoutsController < ApplicationController
   end
 
   def new
-    @workout = current_user.workouts.new(date: Date.current)
+    @workout = current_user.workouts.new(
+      name: "Тренировка #{current_user.workouts.count + 1}", date: Date.current
+    )
   end
 
   def create
     @workout = current_user.workouts.build(workout_params)
 
     if @workout.save
-      redirect_to workouts_path, notice: "Тренировка создана"
+      redirect_to workout_path(@workout), notice: "Тренировка создана"
     else
       render :new, status: :unprocessable_content
     end
