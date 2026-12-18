@@ -15,7 +15,7 @@ class WorkoutExercisesController < ApplicationController
   end
 
   def update
-    workout_exercise = current_user.workout_exercises.find(params[:id])
+    workout_exercise = find_workout_exercise
 
     if workout_exercise.update(update_workout_exercise_params)
       redirect_to workout_path(workout_exercise.workout), notice: "Упражнение в тренировке обновлено"
@@ -33,7 +33,7 @@ class WorkoutExercisesController < ApplicationController
   end
 
   def destroy
-    workout_exercise = current_user.workout_exercises.find(params[:id])
+    workout_exercise = find_workout_exercise
 
     workout_exercise.destroy
 
@@ -48,5 +48,9 @@ class WorkoutExercisesController < ApplicationController
 
   def update_workout_exercise_params
     params.expect(workout_exercise: [ :exercise_id, :position ])
+  end
+
+  def find_workout_exercise
+    current_user.workout_exercises.find(params[:id])
   end
 end
