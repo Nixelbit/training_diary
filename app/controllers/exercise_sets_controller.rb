@@ -19,7 +19,7 @@ class ExerciseSetsController < ApplicationController
   end
 
   def update
-    exercise_set = current_user.exercise_sets.find(params[:id])
+    exercise_set = find_exercise_set
 
     if exercise_set.update(update_exercise_set_params)
       redirect_to workout_path(exercise_set.workout_exercise.workout), notice: "Подход обновлен"
@@ -37,7 +37,7 @@ class ExerciseSetsController < ApplicationController
   end
 
   def destroy
-    exercise_set = current_user.exercise_sets.find(params[:id])
+    exercise_set = find_exercise_set
 
     exercise_set.destroy
 
@@ -52,5 +52,9 @@ class ExerciseSetsController < ApplicationController
 
   def update_exercise_set_params
     params.expect(exercise_set: [ :weight, :repetitions, :position, :notes ])
+  end
+
+  def find_exercise_set
+    current_user.exercise_sets.find(params[:id])
   end
 end
