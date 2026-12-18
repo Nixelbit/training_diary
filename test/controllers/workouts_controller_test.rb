@@ -36,10 +36,9 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
   test "create saves a valid workout" do
     post workouts_path, params: { workout: workout_params }
 
-    assert_redirected_to workouts_path
-
     workout = Workout.find_by(name: "Ноги")
     refute_nil workout
+    assert_redirected_to workout_path(workout)
     assert_equal Date.current, workout.date
     assert_equal "Тренировка создана", flash[:notice]
   end
@@ -130,11 +129,31 @@ class WorkoutsControllerTest < ActionDispatch::IntegrationTest
     assert Workout.exists?(foreign_workout.id)
   end
 
-  test "new renders form with today's date pre-filled" do
+  test "new renders form with today's name and date pre-filled" do
     get new_workout_path
 
     assert_response :success
+    assert_select "input[name='workout[name]'][value=?]", "Тренировка #{@user.workouts.count + 1}"
     assert_select "input[name='workout[date]'][value=?]", Date.current.to_s
+  end
+
+  test "new pre-fills first workout name for user with no workouts" do
+    other_user = create(:user)
+    sign_in_as(other_user)
+
+    get new_workout_path
+    assert_select "input[name='workout[name]'][value=?]", "Тренировка 1"
+  end
+
+  test "new increments default name after creating workouts" do
+    other_user = create(:user)
+    sign_in_as(other_user)
+
+    post workouts_path, params: { workout: { name: "Тренировка 1", date: Date.current } }
+    post workouts_path, params: { workout: { name: "Тренировка 2", date: Date.current } }
+
+    get new_workout_path
+    assert_select "input[name='workout[name]'][value=?]", "Тренировка 3"
   end
 
   test "index sorts workouts by date and creation time" do
