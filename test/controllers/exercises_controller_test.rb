@@ -59,12 +59,33 @@ class ExercisesControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-test-id='exercise-name-error']"
   end
 
+  test "create with name taken by global exercise re-renders form with errors" do
+    create(:exercise, user: nil, name: "Глобальное упражнение")
+
+    assert_no_difference("Exercise.count") do
+      post exercises_path, params: { exercise: { name: "Глобальное упражнение", target_muscle: "Грудь" } }
+    end
+
+    assert_response :unprocessable_content
+    assert_select "[data-test-id='exercise-name-error']"
+  end
+
   test "update with duplicate name re-renders form with errors" do
     other_exercise = create(:exercise, user: @user, name: "Другое упражнение")
 
     patch exercise_path(@exercise), params: { exercise: { name: other_exercise.name } }
 
     assert_response :unprocessable_content
+    assert_select "[data-test-id='exercise-name-error']"
+  end
+
+  test "update with name taken by global exercise re-renders form with errors" do
+    create(:exercise, user: nil, name: "Глобальное упражнение")
+
+    patch exercise_path(@exercise), params: { exercise: { name: "Глобальное упражнение" } }
+
+    assert_response :unprocessable_content
+    refute_equal "Глобальное упражнение", @exercise.reload.name
     assert_select "[data-test-id='exercise-name-error']"
   end
 

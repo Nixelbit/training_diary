@@ -50,10 +50,34 @@ class ExerciseTest < ActiveSupport::TestCase
     assert duplicate.errors.of_kind?(:name, :taken)
   end
 
-  test "allows same name in different user" do
+  test "allows same name in different user when no global exercise with that name exists" do
     create(:exercise, user: create(:user), name: "Упражнение")
     other = build(:exercise, user: create(:user), name: "Упражнение")
 
     assert other.valid?
+  end
+
+  test "is invalid with name taken by global exercise" do
+    user = create(:user)
+    create(:exercise, user: nil, name: "Упражнение")
+    duplicate = build(:exercise, user: user, name: "Упражнение")
+
+    refute duplicate.valid?
+    assert duplicate.errors.of_kind?(:name, :taken)
+  end
+
+  test "normalizes name by stripping and capitalizing" do
+    exercise = build(:exercise, name: " УпраЖнениЕ ")
+
+    assert_equal "Упражнение", exercise.name
+  end
+
+  test "is invalid with differently cased name taken by global" do
+    user = create(:user)
+    create(:exercise, user: nil, name: "Упражнение")
+    duplicate = build(:exercise, user: user, name: " УпраЖнениЕ ")
+
+    refute duplicate.valid?
+    assert duplicate.errors.of_kind?(:name, :taken)
   end
 end
