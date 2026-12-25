@@ -1,5 +1,16 @@
 <li>
   <h4><%= workout_exercise.position %> - <%= workout_exercise.exercise.name %></h4>
+  <% previous_sets = previous_sets_by_exercise[workout_exercise.exercise_id] || [] %>
+  <% if previous_sets.any? %>
+    <div class="previous-sets" data-test-id="previous-sets">
+      Прошлый раз:
+      <%= previous_sets.map { |set|
+        weight_part = set.weight.present? ? "#{set.weight.to_s.sub(/\.0$/, '')}×" : ""
+        "#{weight_part}#{set.repetitions}"
+        }.join(", ") %>
+    </div>
+  <% end %>
+
   <%= link_to "Редактировать", workout_path(workout, edit_exercise_id: workout_exercise.id) %>
   <%= button_to "Удалить упражнение", workout_exercise_path(workout_exercise), method: :delete,
     form: { data: { turbo_confirm: "Вы уверены, что хотите удалить упражнение?" } } %>

@@ -150,4 +150,38 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
     }
     assert_equal 1, fresh_workout.workout_exercises.maximum(:position)
   end
+
+  test "show displays previous workout results for exercise with history" do
+    old_workout = create(:workout, user: @user, date: 1.week.ago)
+    old_workout_exercise = create(:workout_exercise, workout: old_workout, exercise: @exercise, position: 1)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 1,  weight: 50, repetitions: 6)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 2,  weight: 50, repetitions: 5)
+
+    create(:workout_exercise, workout: @workout, exercise: @exercise)
+
+    get workout_path(@workout)
+
+    assert_select "[data-test-id='previous-sets']", text: "Прошлый раз: 50×6, 50×5"
+  end
+
+  test "show does not display previous results for exercise without history" do
+    create(:workout_exercise, workout: @workout, exercise: @exercise)
+
+    get workout_path(@workout)
+
+    assert_select "[data-test-id='previous-sets']", count: 0
+  end
+
+  test "show displays previous results without weight when set has no weight" do
+    old_workout = create(:workout, user: @user, date: 1.week.ago)
+    old_workout_exercise = create(:workout_exercise, workout: old_workout, exercise: @exercise, position: 1)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 1,  weight: nil, repetitions: 6)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 2,  weight: nil, repetitions: 5)
+
+    create(:workout_exercise, workout: @workout, exercise: @exercise)
+
+    get workout_path(@workout)
+
+    assert_select "[data-test-id='previous-sets']", text: "Прошлый раз: 6, 5"
+  end
 end

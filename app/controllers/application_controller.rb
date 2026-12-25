@@ -18,5 +18,7 @@ class ApplicationController < ActionController::Base
     @workout_exercises = @workout.workout_exercises.includes(:exercise, :exercise_sets)
 
     @exercises = Exercise.where(user_id: [ nil, current_user.id ]).order(:name)
+
+    @previous_sets_by_exercise = WorkoutExercise.previous_sets_by_exercise(@workout)
   end
 end

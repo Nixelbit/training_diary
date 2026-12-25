@@ -85,4 +85,82 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
 
     assert_equal [ 1, 2, 3 ], workout_exercise.exercise_sets.pluck(:position)
   end
+
+  test "previous_sets_by_exercise returns sets from the most recent previous workout" do
+    exercise = create(:exercise)
+    user = create(:user)
+
+    old_workout = create(:workout, user: user, date: 1.week.ago)
+    old_workout_exercise = create(:workout_exercise, workout: old_workout, exercise: exercise, position: 1)
+    first_old_set = create(:exercise_set, workout_exercise: old_workout_exercise, position: 1, repetitions: 6)
+    second_old_set = create(:exercise_set, workout_exercise: old_workout_exercise, position: 2, repetitions: 5)
+
+    current_workout = create(:workout, user: user, date: Date.current)
+    create(:workout_exercise, workout: current_workout, exercise: exercise, position: 1)
+
+    result = WorkoutExercise.previous_sets_by_exercise(current_workout)
+
+    assert_equal [ first_old_set.id, second_old_set.id ], result[exercise.id].map(&:id)
+  end
+
+  test "does not include sets from future workouts" do
+    exercise = create(:exercise)
+    user = create(:user)
+
+    future_workout = create(:workout, user: user, date: 1.week.from_now)
+    future_workout_exercise = create(:workout_exercise, workout: future_workout, exercise: exercise, position: 1)
+    create(:exercise_set, workout_exercise: future_workout_exercise, position: 1, repetitions: 6)
+    create(:exercise_set, workout_exercise: future_workout_exercise, position: 2, repetitions: 5)
+
+    current_workout = create(:workout, user: user, date: Date.current)
+    create(:workout_exercise, workout: current_workout, exercise: exercise, position: 1)
+
+    result = WorkoutExercise.previous_sets_by_exercise(current_workout)
+
+    refute result.key?(exercise.id)
+  end
+
+  test "does not include sets from another user's workouts" do
+    exercise = create(:exercise)
+    user = create(:user)
+    other_user = create(:user)
+
+    other_workout = create(:workout, user: other_user, date: 1.week.ago)
+    other_workout_exercise = create(:workout_exercise, workout: other_workout, exercise: exercise, position: 1)
+    create(:exercise_set, workout_exercise: other_workout_exercise, position: 1, repetitions: 6)
+    create(:exercise_set, workout_exercise: other_workout_exercise, position: 2, repetitions: 5)
+
+    current_workout = create(:workout, user: user, date: Date.current)
+    create(:workout_exercise, workout: current_workout, exercise: exercise, position: 1)
+
+    result = WorkoutExercise.previous_sets_by_exercise(current_workout)
+
+    refute result.key?(exercise.id)
+  end
+
+  test "picks the earlier workout when two workouts share the same date" do
+    exercise = create(:exercise)
+    user = create(:user)
+
+    earlier_workout = create(:workout, user: user, date: Date.current)
+    earlier_workout_exercise = create(:workout_exercise, workout: earlier_workout, exercise: exercise, position: 1)
+    first_earlier_set = create(:exercise_set, workout_exercise: earlier_workout_exercise, position: 1, repetitions: 6)
+    second_earlier_set = create(:exercise_set, workout_exercise: earlier_workout_exercise, position: 2, repetitions: 5)
+
+    later_workout = create(:workout, user: user, date: Date.current)
+    create(:workout_exercise, workout: later_workout, exercise: exercise, position: 1)
+
+    result = WorkoutExercise.previous_sets_by_exercise(later_workout)
+
+    assert_equal [ first_earlier_set.id, second_earlier_set.id ], result[exercise.id].map(&:id)
+  end
+
+  test "returns empty hash when workout has no exercises" do
+    user = create(:user)
+    workout = create(:workout, user: user)
+
+    result = WorkoutExercise.previous_sets_by_exercise(workout)
+
+    assert_empty result
+  end
 end
