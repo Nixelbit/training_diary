@@ -8,6 +8,12 @@
 
 <h3>Упражнения</h3>
 
+<details>
+  <summary>Добавить упражнение</summary>
+  <%= render "workout_exercises/form",
+    workout_exercise: @workout_exercise, workout: @workout, exercises: @exercises %>
+</details>
+
 <ul>
   <% @workout_exercises.each do |workout_exercise| %>
     <% if @editing_workout_exercise == workout_exercise %>
@@ -23,9 +29,3 @@
     <% end %>
   <% end %>
 </ul>
-
-<details>
-  <summary>Добавить упражнение</summary>
-  <%= render "workout_exercises/form",
-    workout_exercise: @workout_exercise, workout: @workout, exercises: @exercises %>
-</details>
