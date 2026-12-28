@@ -86,7 +86,7 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     assert_equal [ 1, 2, 3 ], workout_exercise.exercise_sets.pluck(:position)
   end
 
-  test "previous_sets_by_exercise returns sets from the most recent previous workout" do
+  test "returns previous workout exercise with its sets for the most recent previous workout" do
     exercise = create(:exercise)
     user = create(:user)
 
@@ -98,12 +98,12 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     current_workout = create(:workout, user: user, date: Date.current)
     create(:workout_exercise, workout: current_workout, exercise: exercise, position: 1)
 
-    result = WorkoutExercise.previous_sets_by_exercise(current_workout)
+    result = WorkoutExercise.previous_workout_exercises_by_exercise(current_workout)
 
-    assert_equal [ first_old_set.id, second_old_set.id ], result[exercise.id].map(&:id)
+    assert_equal [ first_old_set.id, second_old_set.id ], result[exercise.id].exercise_sets.map(&:id)
   end
 
-  test "does not include sets from future workouts" do
+  test "does not include workout exercises from future workouts" do
     exercise = create(:exercise)
     user = create(:user)
 
@@ -115,7 +115,7 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     current_workout = create(:workout, user: user, date: Date.current)
     create(:workout_exercise, workout: current_workout, exercise: exercise, position: 1)
 
-    result = WorkoutExercise.previous_sets_by_exercise(current_workout)
+    result = WorkoutExercise.previous_workout_exercises_by_exercise(current_workout)
 
     refute result.key?(exercise.id)
   end
@@ -133,7 +133,7 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     current_workout = create(:workout, user: user, date: Date.current)
     create(:workout_exercise, workout: current_workout, exercise: exercise, position: 1)
 
-    result = WorkoutExercise.previous_sets_by_exercise(current_workout)
+    result = WorkoutExercise.previous_workout_exercises_by_exercise(current_workout)
 
     refute result.key?(exercise.id)
   end
@@ -150,16 +150,16 @@ class WorkoutExerciseTest < ActiveSupport::TestCase
     later_workout = create(:workout, user: user, date: Date.current)
     create(:workout_exercise, workout: later_workout, exercise: exercise, position: 1)
 
-    result = WorkoutExercise.previous_sets_by_exercise(later_workout)
+    result = WorkoutExercise.previous_workout_exercises_by_exercise(later_workout)
 
-    assert_equal [ first_earlier_set.id, second_earlier_set.id ], result[exercise.id].map(&:id)
+    assert_equal [ first_earlier_set.id, second_earlier_set.id ], result[exercise.id].exercise_sets.map(&:id)
   end
 
   test "returns empty hash when workout has no exercises" do
     user = create(:user)
     workout = create(:workout, user: user)
 
-    result = WorkoutExercise.previous_sets_by_exercise(workout)
+    result = WorkoutExercise.previous_workout_exercises_by_exercise(workout)
 
     assert_empty result
   end

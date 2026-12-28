@@ -7,7 +7,7 @@ class WorkoutExercise < ApplicationRecord
     numericality: { only_integer: true, greater_than: 0, less_than: 10_000 },
     uniqueness: { scope: :workout_id }
 
-  def self.previous_sets_by_exercise(workout)
+  def self.previous_workout_exercises_by_exercise(workout)
     exercise_ids = workout.workout_exercises.map(&:exercise_id)
     return {} if exercise_ids.empty?
 
@@ -23,11 +23,9 @@ class WorkoutExercise < ApplicationRecord
       acc[ex_id] ||= we_id
     end
 
-    sets_by_we_id = ExerciseSet
-      .where(workout_exercise_id: last_ids_by_exercise.values)
-      .order(:position)
-      .group_by(&:workout_exercise_id)
-
-    last_ids_by_exercise.transform_values { |we_id| sets_by_we_id[we_id] || [] }
+    WorkoutExercise
+      .where(id: last_ids_by_exercise.values)
+      .includes(:workout, :exercise_sets)
+      .index_by(&:exercise_id)
   end
 end

@@ -19,6 +19,6 @@ class ApplicationController < ActionController::Base
 
     @exercises = Exercise.where(user_id: [ nil, current_user.id ]).order(:name)
 
-    @previous_sets_by_exercise = WorkoutExercise.previous_sets_by_exercise(@workout)
+    @previous_workout_exercises = WorkoutExercise.previous_workout_exercises_by_exercise(@workout)
   end
 end
