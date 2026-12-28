@@ -1,6 +1,7 @@
 <li>
   <h4><%= workout_exercise.position %> - <%= workout_exercise.exercise.name %></h4>
-  <% previous_sets = previous_sets_by_exercise[workout_exercise.exercise_id] || [] %>
+  <% previous = (previous_workout_exercises || {})[workout_exercise.exercise_id] %>
+  <% previous_sets = previous ? previous.exercise_sets : [] %>
   <% if previous_sets.any? %>
     <div class="previous-sets" data-test-id="previous-sets">
       Прошлый раз:
