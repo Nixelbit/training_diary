@@ -28,7 +28,7 @@
       <% else %>
         <li>
           <strong>Подход: №<%= set.position %>:</strong>
-          <%= set.weight %> кг х <%= set.repetitions %> повторений
+          <%= format_set(set) %>
           <% if set.notes.present? %>
             <small>(Примечание: <%= set.notes %>)</small>
           <% end %>
