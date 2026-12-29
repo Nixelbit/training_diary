@@ -161,7 +161,10 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
 
     get workout_path(@workout)
 
-    assert_select "[data-test-id='previous-sets']", text: "Прошлый раз: 50×6, 50×5"
+    assert_select "[data-test-id='previous-workout-summary']",
+      text: /Прошлый раз \(#{old_workout.date.strftime("%d.%m.%y")}\): 50 кг × 6/
+    assert_select "[data-test-id='previous-sets-more']", text: "+ ещё 1"
+    assert_select "[data-test-id='previous-sets'] li", text: "50 кг × 5"
   end
 
   test "show does not display previous results for exercise without history" do
@@ -182,6 +185,42 @@ class WorkoutExercisesControllerTest < ActionDispatch::IntegrationTest
 
     get workout_path(@workout)
 
-    assert_select "[data-test-id='previous-sets']", text: "Прошлый раз: 6, 5"
+    assert_select "[data-test-id='previous-workout-summary']",
+      text: /Прошлый раз \(#{old_workout.date.strftime("%d.%m.%y")}\): 6/
+    assert_select "[data-test-id='previous-sets-more']", text: "+ ещё 1"
+    assert_select "[data-test-id='previous-sets'] li", text: "5"
+  end
+
+  test "show does not render details toggle for a single previous set" do
+    old_workout = create(:workout, user: @user, date: 1.week.ago)
+    old_workout_exercise = create(:workout_exercise, workout: old_workout, exercise: @exercise, position: 1)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 1,  weight: 50, repetitions: 6)
+
+    create(:workout_exercise, workout: @workout, exercise: @exercise)
+
+    get workout_path(@workout)
+
+    assert_select "[data-test-id='previous-workout-summary']",
+      text: /Прошлый раз \(#{old_workout.date.strftime("%d.%m.%y")}\): 50 кг × 6/
+    assert_select "[data-test-id='previous-sets-more']", count: 0
+  end
+
+  test "show collapses all previous sets beyond the first" do
+    old_workout = create(:workout, user: @user, date: 1.week.ago)
+    old_workout_exercise = create(:workout_exercise, workout: old_workout, exercise: @exercise, position: 1)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 1, weight: 50, repetitions: 6)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 2, weight: 50, repetitions: 5)
+    create(:exercise_set, workout_exercise: old_workout_exercise, position: 3, weight: 50, repetitions: 4)
+
+    create(:workout_exercise, workout: @workout, exercise: @exercise)
+
+    get workout_path(@workout)
+
+    assert_select "[data-test-id='previous-workout-summary']",
+      text: /Прошлый раз \(#{old_workout.date.strftime("%d.%m.%y")}\): 50 кг × 6/
+    assert_select "[data-test-id='previous-sets-more']", text: "+ ещё 2"
+
+    collapsed = css_select("[data-test-id='previous-sets'] details li").map(&:text)
+    assert_equal [ "50 кг × 5", "50 кг × 4" ], collapsed
   end
 end
