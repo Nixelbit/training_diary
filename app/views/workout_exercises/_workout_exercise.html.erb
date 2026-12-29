@@ -4,11 +4,20 @@
   <% previous_sets = previous ? previous.exercise_sets : [] %>
   <% if previous_sets.any? %>
     <div class="previous-sets" data-test-id="previous-sets">
-      Прошлый раз:
-      <%= previous_sets.map { |set|
-        weight_part = set.weight.present? ? "#{set.weight.to_s.sub(/\.0$/, '')}×" : ""
-        "#{weight_part}#{set.repetitions}"
-        }.join(", ") %>
+      <span data-test-id="previous-workout-summary">
+        Прошлый раз (<%= previous.workout.date.strftime("%d.%m.%y") %>):
+        <%= format_set(previous_sets.first) %>
+      </span>
+      <% if previous_sets.size > 1 %>
+        <details>
+          <summary data-test-id="previous-sets-more">+ ещё <%= previous_sets.size - 1 %></summary>
+          <ul>
+            <% previous_sets.drop(1).each do |set| %>
+              <li><%= format_set(set) %></li>
+            <% end %>
+          </ul>
+        </details>
+      <% end %>
     </div>
   <% end %>
 
